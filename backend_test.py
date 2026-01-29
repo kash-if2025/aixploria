@@ -212,7 +212,7 @@ class APITester:
             # Generate unique email for testing
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             test_user = {
-                "email": f"testuser_{timestamp}@aixploria.test",
+                "email": f"testuser_{timestamp}@example.com",
                 "password": "SecurePassword123!",
                 "name": f"Test User {timestamp}"
             }

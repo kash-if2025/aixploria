@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, Bookmark, Globe, Sun, Moon, ChevronDown } from 'lucide-react';
+import { Menu, X, Bookmark, Globe, Sun, Moon, ChevronDown, LogOut, User } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from './ui/dropdown-menu';
 
-const Header = ({ darkMode, setDarkMode }) => {
+const Header = ({ darkMode, setDarkMode, user, onLoginClick, onLogout }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems = [
@@ -88,9 +89,46 @@ const Header = ({ darkMode, setDarkMode }) => {
               )}
             </button>
 
-            <Button className="hidden sm:flex bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
-              Sign up
-            </Button>
+            {/* User Menu or Sign Up */}
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+                    <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-medium">
+                      {user.name?.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="hidden sm:block text-sm font-medium text-gray-700 dark:text-gray-300">
+                      {user.name}
+                    </span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-white dark:bg-gray-800 w-48">
+                  <DropdownMenuItem className="flex items-center gap-2">
+                    <User className="w-4 h-4" />
+                    Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="flex items-center gap-2">
+                    <Bookmark className="w-4 h-4" />
+                    My Favorites
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem 
+                    className="flex items-center gap-2 text-red-600"
+                    onClick={onLogout}
+                  >
+                    <LogOut className="w-4 h-4" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button 
+                onClick={onLoginClick}
+                className="hidden sm:flex bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium"
+              >
+                Sign up
+              </Button>
+            )}
 
             {/* Mobile menu button */}
             <button
@@ -128,9 +166,14 @@ const Header = ({ darkMode, setDarkMode }) => {
                   {item.name}
                 </a>
               ))}
-              <Button className="mt-2 bg-blue-600 hover:bg-blue-700 text-white w-full">
-                Sign up
-              </Button>
+              {!user && (
+                <Button 
+                  onClick={onLoginClick}
+                  className="mt-2 bg-blue-600 hover:bg-blue-700 text-white w-full"
+                >
+                  Sign up
+                </Button>
+              )}
             </nav>
           </div>
         )}

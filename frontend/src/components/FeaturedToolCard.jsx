@@ -1,46 +1,47 @@
 import React, { useState } from 'react';
-import { ExternalLink, Share2, Copy, Check } from 'lucide-react';
+import { ExternalLink, Share2, Copy, Check, Heart } from 'lucide-react';
 import { Button } from './ui/button';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from './ui/popover';
+import { toolsApi, favoritesApi } from '../services/api';
 
-const FeaturedToolCard = ({ tool }) => {
+const FeaturedToolCard = ({ tool, user, onLoginRequired }) => {
   const [copied, setCopied] = useState(false);
   const [upvoted, setUpvoted] = useState(false);
   const [currentUpvotes, setCurrentUpvotes] = useState(tool.upvotes);
+  const [isFavorite, setIsFavorite] = useState(false);
 
-  const handleUpvote = () => {
-    if (!upvoted) {
-      setCurrentUpvotes(currentUpvotes + 1);
+  const handleUpvote = async () => {
+    try {
+      const result = await toolsApi.upvote(tool.id);
+      setCurrentUpvotes(result.upvotes);
       setUpvoted(true);
-    } else {
-      setCurrentUpvotes(currentUpvotes - 1);
-      setUpvoted(false);
+    } catch (error) {
+      console.error('Error upvoting:', error);
+    }
+  };
+
+  const handleToggleFavorite = async () => {
+    if (!user) {
+      onLoginRequired?.();
+      return;
+    }
+    
+    try {
+      const result = await favoritesApi.toggle(tool.id);
+      setIsFavorite(result.action === 'added');
+    } catch (error) {
+      console.error('Error toggling favorite:', error);
     }
   };
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href + '/' + tool.name.toLowerCase().replace(/\s+/g, '-'));
+    navigator.clipboard.writeText(window.location.href + '/tool/' + tool.id);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
-  };
-
-  const getPricingBadgeColor = (pricing) => {
-    switch (pricing) {
-      case 'free':
-        return 'bg-green-100 text-green-700';
-      case 'freemium':
-        return 'bg-blue-100 text-blue-700';
-      case 'paid':
-        return 'bg-orange-100 text-orange-700';
-      case 'free-trial':
-        return 'bg-purple-100 text-purple-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
   };
 
   return (
@@ -51,6 +52,7 @@ const FeaturedToolCard = ({ tool }) => {
           {/* Upvote Button */}
           <button
             onClick={handleUpvote}
+            disabled={upvoted}
             className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${
               upvoted
                 ? 'bg-blue-100 text-blue-600'
@@ -153,10 +155,17 @@ const FeaturedToolCard = ({ tool }) => {
 
         {/* Favorite & Visit */}
         <div className="flex items-center gap-2">
-          <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
-            <svg className="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-            </svg>
+          <button 
+            onClick={handleToggleFavorite}
+            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
+          >
+            <Heart 
+              className={`w-5 h-5 transition-colors ${
+                isFavorite 
+                  ? 'fill-red-500 text-red-500' 
+                  : 'text-gray-400 hover:text-red-500'
+              }`} 
+            />
           </button>
           
           <Button

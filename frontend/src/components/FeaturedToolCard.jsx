@@ -78,14 +78,21 @@ const FeaturedToolCard = ({ tool }) => {
 
         {/* Tool Info */}
         <div className="flex items-center gap-3 mb-3">
-          <img
-            src={tool.icon}
-            alt={tool.name}
-            className="w-10 h-10 rounded-lg object-cover"
-            onError={(e) => {
-              e.target.src = 'https://via.placeholder.com/40x40?text=' + tool.name.charAt(0);
-            }}
-          />
+          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-900 dark:to-blue-800 flex items-center justify-center text-xl overflow-hidden">
+            {tool.icon ? (
+              <img
+                src={tool.icon}
+                alt={tool.name}
+                className="w-full h-full object-cover"
+                onError={(e) => {
+                  e.target.style.display = 'none';
+                  e.target.parentElement.innerHTML = tool.iconFallback || tool.name.charAt(0);
+                }}
+              />
+            ) : (
+              <span>{tool.iconFallback || tool.name.charAt(0)}</span>
+            )}
+          </div>
           <div className="flex items-center gap-2">
             <h3 className="font-bold text-gray-900 dark:text-white text-lg">
               {tool.name}

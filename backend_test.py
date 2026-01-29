@@ -366,7 +366,7 @@ class APITester:
         try:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             newsletter_data = {
-                "email": f"newsletter_{timestamp}@aixploria.test"
+                "email": f"newsletter_{timestamp}@example.com"
             }
             
             response = self.session.post(f"{API_URL}/newsletter/subscribe", json=newsletter_data)

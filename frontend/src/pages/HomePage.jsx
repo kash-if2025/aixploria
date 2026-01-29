@@ -19,6 +19,7 @@ const HomePage = () => {
   const [activePricing, setActivePricing] = useState('');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [showFullList, setShowFullList] = useState(false);
   const [user, setUser] = useState(null);
 
   // Data states

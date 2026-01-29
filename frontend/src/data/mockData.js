@@ -226,12 +226,12 @@ export const bonusItems = [
 ];
 
 export const platformLogos = [
-  { id: 1, name: "Google AI", logo: "https://www.aixploria.com/wp-content/uploads/2023/12/google-ai-2.webp" },
-  { id: 2, name: "OpenAI", logo: "https://www.aixploria.com/wp-content/uploads/2023/12/openai-ai-logo-2.webp" },
-  { id: 3, name: "Meta AI", logo: "https://www.aixploria.com/wp-content/uploads/2023/12/meta-ai-2.webp" },
-  { id: 4, name: "Microsoft AI", logo: "https://www.aixploria.com/wp-content/uploads/2023/12/microsoft-ai-2.webp" },
-  { id: 5, name: "Stability AI", logo: "https://www.aixploria.com/wp-content/uploads/2023/12/stability-ai-logo-2.webp" },
-  { id: 6, name: "Deepmind AI", logo: "https://www.aixploria.com/wp-content/uploads/2023/12/deepmind-ai-logo-2.webp" }
+  { id: 1, name: "Google", type: "text" },
+  { id: 2, name: "OpenAI", type: "text" },
+  { id: 3, name: "Meta", type: "text" },
+  { id: 4, name: "Microsoft", type: "text" },
+  { id: 5, name: "Stability AI", type: "text" },
+  { id: 6, name: "DeepMind", type: "text" }
 ];
 
 export const stats = {

@@ -14,17 +14,15 @@ const PlatformLogos = () => {
         
         {/* Infinite scroll container */}
         <div className="relative overflow-hidden">
-          <div className="flex gap-12 animate-scroll">
+          <div className="flex gap-16 animate-scroll items-center justify-center">
             {duplicatedLogos.map((platform, index) => (
               <div
                 key={`${platform.id}-${index}`}
-                className="flex-shrink-0 grayscale hover:grayscale-0 opacity-60 hover:opacity-100 transition-all duration-300"
+                className="flex-shrink-0 opacity-60 hover:opacity-100 transition-all duration-300"
               >
-                <img
-                  src={platform.logo}
-                  alt={platform.name}
-                  className="h-8 w-auto object-contain"
-                />
+                <span className="text-xl font-bold text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 whitespace-nowrap">
+                  {platform.name}
+                </span>
               </div>
             ))}
           </div>

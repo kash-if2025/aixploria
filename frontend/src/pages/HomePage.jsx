@@ -8,6 +8,7 @@ import BonusCard from '../components/BonusCard';
 import PlatformLogos from '../components/PlatformLogos';
 import Footer from '../components/Footer';
 import AuthModal from '../components/AuthModal';
+import FullListSection from '../components/FullListSection';
 import { toolsApi, categoriesApi, statsApi } from '../services/api';
 import { bonusItems, trendingCategories } from '../data/mockData';
 

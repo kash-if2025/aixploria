@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Header from '../components/Header';
 import HeroSection from '../components/HeroSection';
 import FeaturedToolCard from '../components/FeaturedToolCard';
@@ -7,15 +7,9 @@ import TrendingCategoryCard from '../components/TrendingCategoryCard';
 import BonusCard from '../components/BonusCard';
 import PlatformLogos from '../components/PlatformLogos';
 import Footer from '../components/Footer';
-import {
-  featuredTools,
-  latestAITools,
-  aixploriaSelection,
-  superTools,
-  aiChatAssistant,
-  trendingCategories,
-  bonusItems,
-} from '../data/mockData';
+import AuthModal from '../components/AuthModal';
+import { toolsApi, categoriesApi, statsApi } from '../services/api';
+import { bonusItems, trendingCategories } from '../data/mockData';
 
 const HomePage = () => {
   const [darkMode, setDarkMode] = useState(false);
@@ -23,34 +17,132 @@ const HomePage = () => {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [activePricing, setActivePricing] = useState('');
   const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [user, setUser] = useState(null);
 
-  // Filter featured tools based on search, category, pricing, and verified
+  // Data states
+  const [featuredTools, setFeaturedTools] = useState([]);
+  const [latestTools, setLatestTools] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [stats, setStats] = useState({ totalTools: 0 });
+  const [loading, setLoading] = useState(true);
+  
+  // Tool lists by category
+  const [superTools, setSuperTools] = useState([]);
+  const [chatAssistantTools, setChatAssistantTools] = useState([]);
+  const [productivityTools, setProductivityTools] = useState([]);
+
+  // Fetch initial data
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        
+        // Fetch all data in parallel
+        const [
+          featuredData,
+          latestData,
+          categoriesData,
+          statsData,
+          superToolsData,
+          chatData,
+          productivityData
+        ] = await Promise.all([
+          toolsApi.getFeatured(8),
+          toolsApi.getLatest(10),
+          categoriesApi.getAll(),
+          statsApi.getStats(),
+          toolsApi.getByCategory('SuperTools', 10),
+          toolsApi.getByCategory('AI Chat & Assistant', 10),
+          toolsApi.getByCategory('Productivity', 10)
+        ]);
+
+        setFeaturedTools(featuredData);
+        setLatestTools(latestData);
+        setCategories(categoriesData);
+        setStats(statsData);
+        setSuperTools(superToolsData.tools || []);
+        setChatAssistantTools(chatData.tools || []);
+        setProductivityTools(productivityData.tools || []);
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, []);
+
+  // Check for existing auth token
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      // Verify token and get user info
+      import('../services/api').then(({ authApi }) => {
+        authApi.getMe().then(setUser).catch(() => {
+          localStorage.removeItem('token');
+        });
+      });
+    }
+  }, []);
+
+  // Filter featured tools based on search, pricing, and verified
   const filteredFeaturedTools = useMemo(() => {
     return featuredTools.filter((tool) => {
-      const matchesSearch = tool.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      const matchesSearch = !searchTerm || 
+        tool.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         tool.description.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesPricing = !activePricing || tool.pricing === activePricing;
       const matchesVerified = !verifiedOnly || tool.verified;
       return matchesSearch && matchesPricing && matchesVerified;
     });
-  }, [searchTerm, activePricing, verifiedOnly]);
+  }, [featuredTools, searchTerm, activePricing, verifiedOnly]);
 
-  const handleSearch = (term) => {
+  const handleSearch = useCallback((term) => {
     setSearchTerm(term);
-  };
+  }, []);
 
-  const handleCategoryChange = (category) => {
+  const handleCategoryChange = useCallback((category) => {
     setSelectedCategory(category);
-  };
+  }, []);
 
-  const handlePricingFilter = (pricing) => {
+  const handlePricingFilter = useCallback((pricing) => {
     setActivePricing(activePricing === pricing ? '' : pricing);
+  }, [activePricing]);
+
+  const handleAuthSuccess = useCallback((userData) => {
+    setUser(userData);
+    setAuthModalOpen(false);
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem('token');
+    setUser(null);
+  }, []);
+
+  // Format tool list data for ToolListSection
+  const formatToolList = (tools) => {
+    return tools.map(tool => ({
+      id: tool.id,
+      name: tool.name,
+      pricing: tool.pricing,
+      verified: tool.verified,
+      goldVerified: tool.goldVerified,
+      url: tool.url
+    }));
   };
 
   return (
     <div className={darkMode ? 'dark' : ''}>
       <div className="min-h-screen bg-white dark:bg-gray-900 transition-colors">
-        <Header darkMode={darkMode} setDarkMode={setDarkMode} />
+        <Header 
+          darkMode={darkMode} 
+          setDarkMode={setDarkMode}
+          user={user}
+          onLoginClick={() => setAuthModalOpen(true)}
+          onLogout={handleLogout}
+        />
         
         <main>
           {/* Hero Section */}
@@ -61,16 +153,31 @@ const HomePage = () => {
             activePricing={activePricing}
             verifiedOnly={verifiedOnly}
             setVerifiedOnly={setVerifiedOnly}
+            categories={categories}
+            stats={stats}
           />
 
           {/* Featured Tools Grid */}
           <section className="py-8 px-4">
             <div className="max-w-7xl mx-auto">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {filteredFeaturedTools.map((tool) => (
-                  <FeaturedToolCard key={tool.id} tool={tool} />
-                ))}
-              </div>
+              {loading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {[...Array(8)].map((_, i) => (
+                    <div key={i} className="bg-gray-100 dark:bg-gray-800 rounded-xl h-64 animate-pulse" />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {filteredFeaturedTools.map((tool) => (
+                    <FeaturedToolCard 
+                      key={tool.id} 
+                      tool={tool}
+                      user={user}
+                      onLoginRequired={() => setAuthModalOpen(true)}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
@@ -80,27 +187,27 @@ const HomePage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <ToolListSection
                   title="Latest AI"
-                  tools={latestAITools}
-                  totalCount={2810}
+                  tools={formatToolList(latestTools)}
+                  totalCount={stats.totalTools}
                   viewAllLink="#latest"
                 />
                 <ToolListSection
-                  title="AIxploria Selection"
-                  tools={aixploriaSelection}
-                  totalCount={150}
-                  viewAllLink="#selection"
-                />
-                <ToolListSection
                   title="SuperTools"
-                  tools={superTools}
+                  tools={formatToolList(superTools)}
                   totalCount={83}
                   viewAllLink="#supertools"
                 />
                 <ToolListSection
                   title="AI Chat & Assistant"
-                  tools={aiChatAssistant}
+                  tools={formatToolList(chatAssistantTools)}
                   totalCount={44}
                   viewAllLink="#chat"
+                />
+                <ToolListSection
+                  title="Productivity"
+                  tools={formatToolList(productivityTools)}
+                  totalCount={281}
+                  viewAllLink="#productivity"
                 />
               </div>
 
@@ -158,7 +265,7 @@ const HomePage = () => {
                       Comprehensive AI Database
                     </h3>
                     <p className="text-gray-600 dark:text-gray-400">
-                      Aixploria is a website dedicated to artificial intelligence that allows you to discover the best AI tools available online. Our site features a selection of listings arranged in categories that make it easy for you to find AIs that meet your criteria.
+                      Discover the best AI tools available online. Our site features a curated selection arranged in categories that make it easy for you to find AIs that meet your criteria.
                     </p>
                   </div>
                   
@@ -168,7 +275,7 @@ const HomePage = () => {
                       Your Guide to AI Discovery
                     </h3>
                     <p className="text-gray-600 dark:text-gray-400">
-                      Whether you're looking for a machine translation tool, an image generator, or any other AI app, Aixploria offers a variety of high-quality choices. With our intuitive search engine, you can easily find the right AI for your needs.
+                      Whether you're looking for a machine translation tool, an image generator, or any other AI app, we offer a variety of high-quality choices with our intuitive search.
                     </p>
                   </div>
                   
@@ -178,7 +285,7 @@ const HomePage = () => {
                       Top 10 Best AI Rankings
                     </h3>
                     <p className="text-gray-600 dark:text-gray-400">
-                      A special section called "top 10 AI" updates in real time and allows you to see the top 10 AI in each category at a glance. It's very useful because it's sometimes hard to find your way around with so many new AI tools coming out every day.
+                      Our rankings update in real time, allowing you to see the top 10 AI in each category at a glance. Stay ahead with the latest and most popular tools.
                     </p>
                   </div>
                   
@@ -188,7 +295,7 @@ const HomePage = () => {
                       Community Contributions
                     </h3>
                     <p className="text-gray-600 dark:text-gray-400">
-                      Aixploria encourages community participation. We believe that AI discovery is a collaborative process. Whether you're a novice, a seasoned developer, or just a fan of AI, you can contribute by sharing your AI findings.
+                      We encourage community participation. Whether you're a novice, a developer, or just a fan of AI, you can contribute by sharing your discoveries.
                     </p>
                   </div>
                 </div>
@@ -198,6 +305,13 @@ const HomePage = () => {
         </main>
 
         <Footer />
+
+        {/* Auth Modal */}
+        <AuthModal
+          isOpen={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+          onSuccess={handleAuthSuccess}
+        />
       </div>
     </div>
   );

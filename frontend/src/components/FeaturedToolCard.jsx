@@ -1,0 +1,170 @@
+import React, { useState } from 'react';
+import { ExternalLink, Share2, Copy, Check } from 'lucide-react';
+import { Button } from './ui/button';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from './ui/popover';
+
+const FeaturedToolCard = ({ tool }) => {
+  const [copied, setCopied] = useState(false);
+  const [upvoted, setUpvoted] = useState(false);
+  const [currentUpvotes, setCurrentUpvotes] = useState(tool.upvotes);
+
+  const handleUpvote = () => {
+    if (!upvoted) {
+      setCurrentUpvotes(currentUpvotes + 1);
+      setUpvoted(true);
+    } else {
+      setCurrentUpvotes(currentUpvotes - 1);
+      setUpvoted(false);
+    }
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href + '/' + tool.name.toLowerCase().replace(/\s+/g, '-'));
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const getPricingBadgeColor = (pricing) => {
+    switch (pricing) {
+      case 'free':
+        return 'bg-green-100 text-green-700';
+      case 'freemium':
+        return 'bg-blue-100 text-blue-700';
+      case 'paid':
+        return 'bg-orange-100 text-orange-700';
+      case 'free-trial':
+        return 'bg-purple-100 text-purple-700';
+      default:
+        return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden group">
+      {/* Card Header */}
+      <div className="p-4">
+        <div className="flex items-start justify-between mb-3">
+          {/* Upvote Button */}
+          <button
+            onClick={handleUpvote}
+            className={`flex items-center gap-1 px-2 py-1 rounded-lg transition-colors ${
+              upvoted
+                ? 'bg-blue-100 text-blue-600'
+                : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 hover:bg-blue-50'
+            }`}
+          >
+            <svg
+              className={`w-4 h-4 transition-transform ${upvoted ? 'transform -translate-y-0.5' : ''}`}
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 4l-8 8h5v8h6v-8h5z" />
+            </svg>
+            <span className="text-sm font-semibold">{currentUpvotes}</span>
+          </button>
+
+          {/* Featured Badge */}
+          {tool.featured && (
+            <div className="flex items-center gap-1 text-amber-500">
+              <span className="text-yellow-500">★</span>
+              <span className="text-xs font-semibold text-amber-600">Featured</span>
+            </div>
+          )}
+        </div>
+
+        {/* Tool Info */}
+        <div className="flex items-center gap-3 mb-3">
+          <img
+            src={tool.icon}
+            alt={tool.name}
+            className="w-10 h-10 rounded-lg object-cover"
+            onError={(e) => {
+              e.target.src = 'https://via.placeholder.com/40x40?text=' + tool.name.charAt(0);
+            }}
+          />
+          <div className="flex items-center gap-2">
+            <h3 className="font-bold text-gray-900 dark:text-white text-lg">
+              {tool.name}
+            </h3>
+            {tool.verified && (
+              <div className={`w-5 h-5 rounded-full flex items-center justify-center ${
+                tool.goldVerified ? 'bg-amber-400' : 'bg-blue-500'
+              }`}>
+                <Check className="w-3 h-3 text-white" />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Description */}
+        <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-4 line-clamp-3">
+          « {tool.description} »
+        </p>
+      </div>
+
+      {/* Card Footer */}
+      <div className="px-4 pb-4 flex items-center justify-between">
+        {/* Share Button */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+              <Share2 className="w-4 h-4 text-gray-500" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent className="w-48 p-2 bg-white dark:bg-gray-800" align="start">
+            <div className="flex flex-col gap-1">
+              <a href="#" className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm">
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+                Twitter
+              </a>
+              <a href="#" className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm">
+                <svg className="w-4 h-4 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                </svg>
+                Facebook
+              </a>
+              <button
+                onClick={handleCopyLink}
+                className="flex items-center gap-2 px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg text-sm w-full"
+              >
+                {copied ? (
+                  <Check className="w-4 h-4 text-green-500" />
+                ) : (
+                  <Copy className="w-4 h-4" />
+                )}
+                {copied ? 'Copied!' : 'Copy Link'}
+              </button>
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        {/* Favorite & Visit */}
+        <div className="flex items-center gap-2">
+          <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+            <svg className="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </button>
+          
+          <Button
+            asChild
+            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium flex items-center gap-2"
+          >
+            <a href={tool.url} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="w-4 h-4" />
+              Visit
+            </a>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default FeaturedToolCard;

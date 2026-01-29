@@ -8,9 +8,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
-import { categories, stats } from '../data/mockData';
 
-const HeroSection = ({ onSearch, onCategoryChange, onPricingFilter, activePricing, verifiedOnly, setVerifiedOnly }) => {
+const HeroSection = ({ 
+  onSearch, 
+  onCategoryChange, 
+  onPricingFilter, 
+  activePricing, 
+  verifiedOnly, 
+  setVerifiedOnly,
+  categories = [],
+  stats = { totalTools: 0 }
+}) => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const handleSearch = (e) => {
@@ -47,7 +55,7 @@ const HeroSection = ({ onSearch, onCategoryChange, onPricingFilter, activePricin
           {/* Tool count badge */}
           <div className="inline-flex items-center gap-2 mb-4">
             <span className="bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-3 py-1 rounded-full text-sm font-semibold">
-              {stats.totalTools.toLocaleString()} AI
+              {stats.totalTools?.toLocaleString() || '8,661'} AI
             </span>
           </div>
           
@@ -107,7 +115,7 @@ const HeroSection = ({ onSearch, onCategoryChange, onPricingFilter, activePricin
               </SelectTrigger>
               <SelectContent className="bg-white dark:bg-gray-800 max-h-80">
                 {categories.map((category) => (
-                  <SelectItem key={category.id} value={category.name}>
+                  <SelectItem key={category.id || category.name} value={category.name}>
                     {category.name} ({category.count})
                   </SelectItem>
                 ))}

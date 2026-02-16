@@ -122,12 +122,12 @@ const FullListSection = ({ isOpen, onClose }) => {
             </div>
 
             {/* Category Filter */}
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+            <Select value={selectedCategory || "all"} onValueChange={(val) => setSelectedCategory(val === "all" ? "" : val)}>
               <SelectTrigger className="w-full md:w-48 bg-white dark:bg-gray-700">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent className="bg-white dark:bg-gray-800 max-h-60">
-                <SelectItem value="">All Categories</SelectItem>
+                <SelectItem value="all">All Categories</SelectItem>
                 {categories.map((cat) => (
                   <SelectItem key={cat.id || cat.name} value={cat.name}>
                     {cat.name}
@@ -137,12 +137,12 @@ const FullListSection = ({ isOpen, onClose }) => {
             </Select>
 
             {/* Pricing Filter */}
-            <Select value={selectedPricing} onValueChange={setSelectedPricing}>
+            <Select value={selectedPricing || "all"} onValueChange={(val) => setSelectedPricing(val === "all" ? "" : val)}>
               <SelectTrigger className="w-full md:w-40 bg-white dark:bg-gray-700">
                 <SelectValue placeholder="All Pricing" />
               </SelectTrigger>
               <SelectContent className="bg-white dark:bg-gray-800">
-                <SelectItem value="">All Pricing</SelectItem>
+                <SelectItem value="all">All Pricing</SelectItem>
                 <SelectItem value="free">Free</SelectItem>
                 <SelectItem value="freemium">Freemium</SelectItem>
                 <SelectItem value="paid">Paid</SelectItem>

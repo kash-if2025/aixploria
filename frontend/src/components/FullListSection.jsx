@@ -91,6 +91,18 @@ const FullListSection = ({ isOpen, onClose }) => {
     setSearch(e.target.value);
   };
 
+  useEffect(() => {
+    if (isOpen) {
+      // Scroll to the full list section when it opens
+      setTimeout(() => {
+        const element = document.getElementById('full-list');
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 100);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (

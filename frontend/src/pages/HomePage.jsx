@@ -215,15 +215,21 @@ const HomePage = () => {
 
               {/* See Full List Button */}
               <div className="text-center mt-8">
-                <a
-                  href="#full-list"
+                <button
+                  onClick={() => setShowFullList(true)}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
                 >
                   See the full list of AI
-                </a>
+                </button>
               </div>
             </div>
           </section>
+
+          {/* Full List Section */}
+          <FullListSection 
+            isOpen={showFullList} 
+            onClose={() => setShowFullList(false)} 
+          />
 
           {/* Platform Logos */}
           <PlatformLogos />
